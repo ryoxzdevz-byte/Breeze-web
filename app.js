@@ -87,7 +87,7 @@
 
     return bullets
       .slice(0, 6)
-      .map((item) => (item.length > 240 ? `${item.slice(0, 237).trimEnd()}…` : item));
+      .map((item) => (item.length > 320 ? `${item.slice(0, 317).trimEnd()}…` : item));
   };
 
   /* --------------------------------------------------------------- release */

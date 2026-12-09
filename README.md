@@ -11,7 +11,7 @@ for Windows, Linux and macOS.
 | Path | Purpose |
 | --- | --- |
 | `index.html` | The single-page site: hero, device availability, features, live network, latest update and licenses. |
-| `styles.css` | Dark graphite glass theme over the blurred background image (`assets/background.jpg`). |
+| `styles.css` | Graphite editorial theme: hairline grids, mono labels and a blurred background image (`assets/background.jpg`). |
 | `app.js` | Fetches the latest GitHub release, polls the anonymous presence topic and powers the reveal/scroll effects. |
 | `data/release.json` | Fallback copy of the latest release, refreshed by the deploy workflow. |
 | `assets/` | Logo and app screenshots. |
@@ -27,7 +27,7 @@ repository. If that is rate-limited or blocked, it falls back to the bundled
 to a public [ntfy.sh](https://ntfy.sh) topic while it runs:
 
 ```json
-{ "id": "<random install id>", "servers": 2, "players": 5, "v": "0.4" }
+{ "id": "<random install id>", "event": "presence", "servers": 2, "players": 5, "v": "0.4" }
 ```
 
 The site polls the topic, keeps the newest heartbeat for each install from the
