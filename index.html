@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Breeze — Server Manager</title>
+  <meta name="description" content="Breeze is a local-first Minecraft server manager with a live console, guided config, mods and plugins, backups, CraftIP tunnels and a DM-only Discord bot.">
+  <meta name="theme-color" content="#080a0d">
+  <meta property="og:title" content="Breeze — Server Manager">
+  <meta property="og:description" content="Create, run and share Minecraft servers from one calm desktop app.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/logo-512.png">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="scene__image"></div>
+    <div class="scene__shade"></div>
+    <div class="scene__glow scene__glow--one"></div>
+    <div class="scene__glow scene__glow--two"></div>
+    <div class="scene__grid"></div>
+  </div>
+
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.35 9.35 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.95.68 1.92 0 1.39-.01 2.5-.01 2.84 0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="3.5"/><path d="M17 11a3.5 3.5 0 0 0 0-7M21 20v-1.5a4 4 0 0 0-3-3.87"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="2"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol>
+    <symbol id="i-tunnel" viewBox="0 0 24 24"><path d="M4 20V9a8 8 0 0 1 16 0v11"/><path d="M8 20v-9a4 4 0 0 1 8 0v9"/><path d="M2 20h20"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M8.5 5.5A16 16 0 0 1 12 5c1.2 0 2.4.17 3.5.5M15.5 18.5c-1 .2-2.2.3-3.5.3s-2.5-.1-3.5-.3"/><path d="M7.2 6.3C5 8.1 3.9 10.5 4.1 13.2c1.3 1.5 3 2.5 5 2.9l.8-1.4M16.8 6.3c2.2 1.8 3.3 4.2 3.1 6.9-1.3 1.5-3 2.5-5 2.9l-.8-1.4"/><circle cx="9.2" cy="12" r="1"/><circle cx="14.8" cy="12" r="1"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24"><path d="M4 5.5 11 4.5v7H4v-6ZM13 4.2l7-1v8.3h-7V4.2ZM4 13.5h7v6L4 18.5v-5ZM13 13.5h7v8.3l-7-1v-7.3Z"/></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><path d="M9 4.5c0-1 .8-1.5 1.5-1.5S12 3.5 12 4.5M8.5 9c-1.8 1.4-3 3.7-3 6.2 0 2.6 2.9 4.8 6.5 4.8s6.5-2.2 6.5-4.8c0-2.5-1.2-4.8-3-6.2"/><path d="M9 8.5c0-1.7.9-3 3-3s3 1.3 3 3v2c0 1.7-1.1 3-3 3s-3-1.3-3-3v-2Z"/><path d="M10 11h.01M14 11h.01"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path d="M16.7 12.7c0-2.7 2.2-4 2.3-4.1-1.2-1.8-3.2-2-3.9-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.5-.8s2.1.8 3.5.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.9-1.1-2.9-4.5Z"/><path d="M14.2 4.8c.7-.9 1.2-2.1 1-3.3-1 .1-2.3.7-3 1.5-.7.8-1.3 2-1.1 3.2 1.2.1 2.3-.6 3.1-1.4Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 2.9 8.3 7 9.5 4.1-1.2 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Breeze home">
+      <img src="assets/logo.svg" alt="" width="38" height="38">
+      <span class="brand__text">Breeze<small>Server Manager</small></span>
+    </a>
+    <nav class="topbar__nav" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#network">Network</a>
+      <a href="#updates">Updates</a>
+      <a href="#licenses">Licenses</a>
+    </nav>
+    <div class="topbar__actions">
+      <a class="btn btn--ghost btn--small" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager" target="_blank" rel="noopener">
+        <svg class="icon"><use href="#i-github"></use></svg>
+        <span>Source</span>
+      </a>
+      <a class="btn btn--primary btn--small" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/releases/latest" target="_blank" rel="noopener">
+        <svg class="icon"><use href="#i-download"></use></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero__copy">
+        <div class="eyebrow"><span class="pulse"></span> Local-first Minecraft server manager</div>
+        <h1>Your world.<br><span class="gradient-text">Beautifully managed.</span></h1>
+        <p class="hero__lead">Breeze brings the calm of a polished desktop app to the chaos of running Minecraft servers. One place for every server, config, add-on, backup and player — with CraftIP built in when you want to share.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/releases/latest" target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-download"></use></svg>
+            Download Breeze
+          </a>
+          <a class="btn btn--glass" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager" target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-github"></use></svg>
+            View source code
+          </a>
+        </div>
+        <div class="hero__meta">
+          <span class="chip"><svg class="icon"><use href="#i-check"></use></svg> Free to use</span>
+          <span class="chip"><svg class="icon"><use href="#i-shield"></use></svg> No account needed</span>
+          <span class="chip"><svg class="icon"><use href="#i-server"></use></svg> 14 server types</span>
+        </div>
+        <div class="hero__platforms" aria-label="Supported platforms">
+          <span><svg class="icon"><use href="#i-windows"></use></svg> Windows</span>
+          <span><svg class="icon"><use href="#i-linux"></use></svg> Linux</span>
+          <span><svg class="icon"><use href="#i-apple"></use></svg> macOS</span>
+        </div>
+      </div>
+
+      <div class="hero__visual" aria-label="Breeze dashboard preview">
+        <div class="hero__halo" aria-hidden="true"></div>
+        <figure class="app-window">
+          <div class="app-window__bar">
+            <div class="app-window__dots"><i></i><i></i><i></i></div>
+            <div class="app-window__title">Breeze — Server Manager</div>
+            <div class="app-window__pill">v<span data-version>0.4</span></div>
+          </div>
+          <div class="app-window__shot">
+            <img src="assets/screenshots/dashboard.png" alt="Breeze dashboard with server cards and live stats" loading="eager">
+          </div>
+        </figure>
+        <div class="float-card float-card--server">
+          <span class="float-card__icon float-card__icon--mint"><svg class="icon"><use href="#i-play"></use></svg></span>
+          <div><strong>Server online</strong><small>paper · 1.21.4</small></div>
+          <span class="live-dot"></span>
+        </div>
+        <div class="float-card float-card--tps">
+          <div class="float-card__row"><span>TPS</span><strong>20.0</strong></div>
+          <div class="meters"><i style="height:34%"></i><i style="height:58%"></i><i style="height:44%"></i><i style="height:76%"></i><i style="height:63%"></i><i style="height:88%"></i><i style="height:72%"></i><i style="height:95%"></i></div>
+        </div>
+        <div class="float-card float-card--craftip">
+          <span class="float-card__icon float-card__icon--amber"><svg class="icon"><use href="#i-tunnel"></use></svg></span>
+          <div><strong>CraftIP connected</strong><small>stable address</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="availability">
+      <div class="section__head reveal">
+        <div>
+          <div class="section__kicker">Device availability</div>
+          <h2>Runs where you do.</h2>
+        </div>
+        <p>The Windows installer ships a private Python runtime. On Linux and macOS, Breeze runs from source with the same feature set — the desktop shell is Qt, so the only thing that changes is how you start it.</p>
+      </div>
+      <div class="platform-grid">
+        <article class="panel platform reveal">
+          <div class="platform__top">
+            <span class="platform__icon platform__icon--windows"><svg class="icon"><use href="#i-windows"></use></svg></span>
+            <span class="status status--ready"><span class="status__dot"></span> Available</span>
+          </div>
+          <h3>Windows</h3>
+          <p>Windows 10 and 11, 64-bit. One installer, no admin rights, private runtime included.</p>
+          <div class="platform__meta"><span>Installer</span><span>.exe</span><span>Autostart</span></div>
+          <a class="text-link" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/releases/latest" target="_blank" rel="noopener">Get the installer <svg class="icon"><use href="#i-arrow"></use></svg></a>
+        </article>
+        <article class="panel platform reveal">
+          <div class="platform__top">
+            <span class="platform__icon platform__icon--linux"><svg class="icon"><use href="#i-linux"></use></svg></span>
+            <span class="status status--ready"><span class="status__dot"></span> Available</span>
+          </div>
+          <h3>Linux</h3>
+          <p>Run the same Qt app from source with Python 3.12. Desktop shortcut and XDG autostart are supported.</p>
+          <div class="platform__meta"><span>Python 3.12+</span><span>Source</span><span>XDG</span></div>
+          <a class="text-link" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager#run-from-source" target="_blank" rel="noopener">Run from source <svg class="icon"><use href="#i-arrow"></use></svg></a>
+        </article>
+        <article class="panel platform reveal">
+          <div class="platform__top">
+            <span class="platform__icon platform__icon--mac"><svg class="icon"><use href="#i-apple"></use></svg></span>
+            <span class="status status--beta"><span class="status__dot"></span> From source</span>
+          </div>
+          <h3>macOS</h3>
+          <p>The Qt interface runs from source. Native packaging is not published yet, so expect a manual setup.</p>
+          <div class="platform__meta"><span>Python 3.12+</span><span>Source</span><span>Experimental</span></div>
+          <a class="text-link" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager#run-from-source" target="_blank" rel="noopener">Setup guide <svg class="icon"><use href="#i-arrow"></use></svg></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="features">
+      <div class="section__head reveal">
+        <div>
+          <div class="section__kicker">What you can do</div>
+          <h2>A host panel, without the host.</h2>
+        </div>
+        <p>Everything a paid Minecraft host puts behind a web panel, running locally on your PC. Breeze handles the boring parts and stays out of the way when the server is healthy.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="panel feature feature--wide reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-server"></use></svg></div>
+          <div>
+            <h3>One app, every server</h3>
+            <p>Create and manage Vanilla, Paper, Purpur, Pufferfish, Leaves, Folia, Spigot, CraftBukkit, Fabric, Forge, NeoForge, Quilt, Mohist and Magma side by side.</p>
+          </div>
+          <div class="feature__tags"><span>14 types</span><span>Any version</span></div>
+        </article>
+        <article class="panel feature reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-terminal"></use></svg></div>
+          <h3>Live console</h3>
+          <p>Start, stop and restart. Send commands with suggestions, and watch output stream in real time.</p>
+        </article>
+        <article class="panel feature reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-sliders"></use></svg></div>
+          <h3>Guided config</h3>
+          <p>Switches, sliders and plain-language explanations for the settings that matter. Raw files are always one click away.</p>
+        </article>
+        <article class="panel feature reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-blocks"></use></svg></div>
+          <h3>Mods &amp; plugins</h3>
+          <p>Browse Modrinth and CurseForge, install compatible add-ons, or drop in a local jar and let Breeze resolve its dependencies.</p>
+        </article>
+        <article class="panel feature reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-users"></use></svg></div>
+          <h3>Players &amp; whitelist</h3>
+          <p>See faces, manage whitelist, OP and bans. Offline-mode names and eyes are handled for you.</p>
+        </article>
+        <article class="panel feature reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-archive"></use></svg></div>
+          <h3>Backups &amp; restore</h3>
+          <p>Manual or automatic backups, retention rules, restore, export and import. Your worlds stay yours.</p>
+        </article>
+        <article class="panel feature reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-tunnel"></use></svg></div>
+          <h3>CraftIP tunnel</h3>
+          <p>Give a running server a stable CraftIP address. The relay is managed for you while the server is up.</p>
+        </article>
+        <article class="panel feature feature--wide reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-discord"></use></svg></div>
+          <div>
+            <h3>A Discord bot that DMs you</h3>
+            <p>Per-server token, stored encrypted on your PC. The bot never joins a server: you message it privately and use <code>/info</code> for live status, TPS and controls.</p>
+          </div>
+          <div class="feature__tags"><span>DM-only</span><span>Encrypted</span><span>Starts at login</span></div>
+        </article>
+        <article class="panel feature reveal">
+          <div class="feature__icon"><svg class="icon"><use href="#i-activity"></use></svg></div>
+          <h3>Stats &amp; diagnostics</h3>
+          <p>RAM, CPU, TPS and MSPT history for every server type, plus logs and config auto-fix helpers.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="network">
+      <div class="panel network reveal">
+        <div class="network__copy">
+          <div class="section__kicker">Live network</div>
+          <h2>The Breeze network, at a glance.</h2>
+          <p>Breeze sends a small anonymous heartbeat while it runs: how many servers are online and how many players are connected. No account, no personal data, no server files, no world names. Just a pulse from the community.</p>
+          <div class="network__note">
+            <span class="pulse"></span>
+            <span id="network-status">Connecting to the network…</span>
+          </div>
+        </div>
+        <div class="network__stats">
+          <div class="stat stat--big">
+            <span class="stat__label">Servers online</span>
+            <strong id="stat-servers">—</strong>
+            <span class="stat__sub">right now</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Breeze instances</span>
+            <strong id="stat-instances">—</strong>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Players in game</span>
+            <strong id="stat-players">—</strong>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Last sync</span>
+            <strong id="stat-sync">—</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="updates">
+      <div class="section__head reveal">
+        <div>
+          <div class="section__kicker">Always current</div>
+          <h2>Latest from the repo.</h2>
+        </div>
+        <p>This page is connected to the Breeze-Server-Manager repository. When a new release is published, the latest version, date and highlights appear here automatically — no manual edits.</p>
+      </div>
+      <div class="updates-grid">
+        <article class="panel release reveal">
+          <div class="release__top">
+            <div class="release__badge"><span class="pulse"></span> Latest release</div>
+            <span class="release__version" id="release-version">v0.4</span>
+          </div>
+          <h3 id="release-title">Breeze 0.4 — the first release of the new Breeze</h3>
+          <div class="release__meta">
+            <span id="release-date">7 December 2026</span>
+            <span class="dot-sep"></span>
+            <a id="release-link" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/releases/latest" target="_blank" rel="noopener">View on GitHub <svg class="icon"><use href="#i-external"></use></svg></a>
+          </div>
+          <ul class="release__notes" id="release-notes">
+            <li>Loading the latest release notes…</li>
+          </ul>
+          <div class="release__actions">
+            <a class="btn btn--primary" id="release-download" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/releases/latest" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-download"></use></svg>
+              Download latest
+            </a>
+            <a class="btn btn--glass" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/releases" target="_blank" rel="noopener">All releases</a>
+          </div>
+        </article>
+        <aside class="panel source-card reveal">
+          <div class="source-card__head">
+            <span class="source-card__icon"><svg class="icon"><use href="#i-github"></use></svg></span>
+            <div>
+              <strong>Breeze-Server-Manager</strong>
+              <small>ryoxzdevz-byte</small>
+            </div>
+          </div>
+          <div class="source-card__rows">
+            <div><span>Sync</span><strong class="sync-state"><span class="pulse"></span> Automatic</strong></div>
+            <div><span>Last checked</span><strong id="release-sync">—</strong></div>
+            <div><span>Source</span><a href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager" target="_blank" rel="noopener">github.com <svg class="icon"><use href="#i-external"></use></svg></a></div>
+            <div><span>License</span><strong>CC BY-NC-SA 4.0</strong></div>
+          </div>
+          <div class="source-card__foot">
+            <svg class="icon"><use href="#i-refresh"></use></svg>
+            <span>Connected to GitHub Releases. The card refreshes on every visit.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section container" id="licenses">
+      <div class="section__head reveal">
+        <div>
+          <div class="section__kicker">Licenses &amp; credits</div>
+          <h2>Built on open work.</h2>
+        </div>
+        <p>Breeze is free to use for personal, non-commercial projects. The app, the CraftIP protocol modules and the projects that inspired it each carry their own license.</p>
+      </div>
+      <div class="license-grid">
+        <article class="panel license reveal">
+          <div class="license__icon license__icon--mint"><svg class="icon"><use href="#i-shield"></use></svg></div>
+          <h3>Breeze</h3>
+          <p class="license__name">CC BY-NC-SA 4.0</p>
+          <p>Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International. Share and adapt for non-commercial use, with attribution and the same license.</p>
+          <a class="text-link" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/blob/main/LICENSE" target="_blank" rel="noopener">Read the license <svg class="icon"><use href="#i-arrow"></use></svg></a>
+        </article>
+        <article class="panel license reveal">
+          <div class="license__icon license__icon--amber"><svg class="icon"><use href="#i-tunnel"></use></svg></div>
+          <h3>CraftIP</h3>
+          <p class="license__name">AGPL-3.0-only</p>
+          <p>The CraftIP v1 tunnel protocol modules are an interoperable implementation licensed under the GNU Affero General Public License v3.0 only. Sources and notices are in the repository.</p>
+          <a class="text-link" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/blob/main/NOTICE.md" target="_blank" rel="noopener">Read the notice <svg class="icon"><use href="#i-arrow"></use></svg></a>
+        </article>
+        <article class="panel license reveal">
+          <div class="license__icon license__icon--violet"><svg class="icon"><use href="#i-spark"></use></svg></div>
+          <h3>Inspiration</h3>
+          <p class="license__name">Minecraft Server Creator</p>
+          <p>Breeze took the idea of a friendly, local Minecraft server manager from Minecraft Server Creator and expanded it with the features people expect from online Minecraft server hosts: a live console, add-on catalogs, player tools, backups, tunnels and Discord controls.</p>
+          <a class="text-link" href="https://github.com/ddavidel/minecraft-server-creator" target="_blank" rel="noopener">Original project <svg class="icon"><use href="#i-arrow"></use></svg></a>
+        </article>
+      </div>
+      <p class="disclaimer reveal">Breeze is an independent project. It is not affiliated with, endorsed by or sponsored by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios. CraftIP is credited to its original authors.</p>
+    </section>
+
+    <section class="cta container reveal">
+      <div class="cta__inner">
+        <div>
+          <div class="section__kicker">Ready when you are</div>
+          <h2>Give your world a calmer home.</h2>
+          <p>Download the latest Breeze build, point it at a server, and keep the console, configs, mods, backups and friends in one place.</p>
+        </div>
+        <div class="cta__actions">
+          <a class="btn btn--primary" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager/releases/latest" target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-download"></use></svg>
+            Download Breeze
+          </a>
+          <a class="btn btn--glass" href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager" target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-github"></use></svg>
+            Star on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <div class="footer__brand">
+      <img src="assets/logo.svg" alt="" width="34" height="34">
+      <div><strong>Breeze</strong><small>Server Manager</small></div>
+    </div>
+    <div class="footer__links">
+      <a href="#features">Features</a>
+      <a href="#network">Network</a>
+      <a href="#updates">Updates</a>
+      <a href="#licenses">Licenses</a>
+      <a href="https://github.com/ryoxzdevz-byte/Breeze-Server-Manager" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="footer__note">© <span id="year">2026</span> Breeze · Built with PySide6 · Not affiliated with Mojang or Microsoft.</div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

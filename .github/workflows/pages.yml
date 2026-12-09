@@ -1,0 +1,53 @@
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Refresh the bundled release data even when nothing is pushed.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Refresh release data from GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/ryoxzdevz-byte/Breeze-Server-Manager/releases/latest" \
+            > data/release.json || echo "Keeping the bundled release data"
+
+      - name: Stage the static site
+        run: |
+          mkdir -p _site
+          cp -R index.html styles.css app.js assets data _site/
+          touch _site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
