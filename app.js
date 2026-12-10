@@ -276,12 +276,43 @@
     items.forEach((item) => observer.observe(item));
   };
 
+  const initDownloadSplit = () => {
+    const split = $("#download-split");
+    if (!split) return;
+    const caret = $(".split__caret", split);
+    const menu = $(".split__menu", split);
+    if (!caret || !menu) return;
+
+    const close = () => {
+      split.classList.remove("is-open");
+      caret.setAttribute("aria-expanded", "false");
+      menu.hidden = true;
+    };
+    const open = () => {
+      split.classList.add("is-open");
+      caret.setAttribute("aria-expanded", "true");
+      menu.hidden = false;
+    };
+
+    caret.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    document.addEventListener("click", (event) => {
+      if (!split.contains(event.target)) close();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close();
+    });
+  };
+
   const init = () => {
     const year = $("#year");
     if (year) year.textContent = String(new Date().getFullYear());
 
     initTopbar();
     initReveal();
+    initDownloadSplit();
     startNetwork();
     loadRelease();
 
