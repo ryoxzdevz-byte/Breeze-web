@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Breeze — Server Manager</title>
   <meta name="description" content="Breeze is a local-first Minecraft server manager with a live console, guided config, mods and plugins, backups, CraftIP tunnels and a DM-only Discord bot.">
-  <meta name="theme-color" content="#070708">
+  <meta name="theme-color" content="#11171c">
   <meta property="og:title" content="Breeze — Server Manager">
   <meta property="og:description" content="Create, run and share Minecraft servers from one quiet desktop app.">
   <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/logo-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -118,6 +118,7 @@
       <div class="platforms reveal">
         <article class="platform">
           <div class="platform__top">
+            <span class="platform__icon"><svg class="icon"><use href="#i-windows"></use></svg></span>
             <h3>Windows</h3>
             <span class="status"><i class="dot"></i> Available</span>
           </div>
@@ -127,6 +128,7 @@
         </article>
         <article class="platform">
           <div class="platform__top">
+            <span class="platform__icon"><svg class="icon"><use href="#i-linux"></use></svg></span>
             <h3>Linux</h3>
             <span class="status"><i class="dot"></i> Available</span>
           </div>
@@ -136,6 +138,7 @@
         </article>
         <article class="platform">
           <div class="platform__top">
+            <span class="platform__icon"><svg class="icon"><use href="#i-apple"></use></svg></span>
             <h3>macOS</h3>
             <span class="status status--muted"><i class="dot"></i> From source</span>
           </div>
@@ -173,6 +176,23 @@
           <span class="feature__icon"><svg class="icon"><use href="#i-blocks"></use></svg></span>
           <h3>Mods &amp; plugins</h3>
           <p>Browse Modrinth and CurseForge, install compatible add-ons, or drop in a local jar and let Breeze resolve its dependencies.</p>
+          <div class="mods-preview" aria-hidden="true">
+            <div class="mods-preview__row">
+              <span class="mods-preview__icon">S</span>
+              <span class="mods-preview__name">Sodium<small>0.5.11 · Fabric</small></span>
+              <span class="switch is-on"></span>
+            </div>
+            <div class="mods-preview__row">
+              <span class="mods-preview__icon">L</span>
+              <span class="mods-preview__name">Lithium<small>0.14.3 · Fabric</small></span>
+              <span class="switch is-on"></span>
+            </div>
+            <div class="mods-preview__row">
+              <span class="mods-preview__icon">E</span>
+              <span class="mods-preview__name">EssentialsX<small>2.20.1 · Paper</small></span>
+              <span class="switch"></span>
+            </div>
+          </div>
         </article>
         <article class="feature">
           <span class="feature__icon"><svg class="icon"><use href="#i-users"></use></svg></span>
