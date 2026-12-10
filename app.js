@@ -173,13 +173,18 @@
     if (networkNodes.sync) networkNodes.sync.textContent = timeAgo(newest);
 
     if (networkNodes.status) {
-      if (instances > 0) {
-        const word = instances === 1 ? "instance" : "instances";
+      if (instances === 0) {
         networkNodes.status.textContent =
-          `${instances} Breeze ${word} reporting in the last 15 minutes.`;
+          "No Breeze instance is reporting right now. Open the app and the count shows up here.";
+      } else if (servers === 0) {
+        const computers = instances === 1 ? "computer" : "computers";
+        networkNodes.status.textContent =
+          `Breeze is open on ${instances} ${computers}, but no server is running right now.`;
       } else {
+        const serverWord = servers === 1 ? "server" : "servers";
+        const computers = instances === 1 ? "computer" : "computers";
         networkNodes.status.textContent =
-          "No Breeze instances online right now — heartbeats show up here within a minute.";
+          `${servers} ${serverWord} running on ${instances} ${computers}.`;
       }
     }
   };
