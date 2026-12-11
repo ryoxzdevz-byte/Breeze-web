@@ -1,4 +1,5 @@
-/* Breeze website — release sync, live network heartbeat and small UI helpers. */
+/* Breeze website — release sync and the anonymous live network counter.
+   Everything else on the page works without JavaScript. */
 (() => {
   "use strict";
 
@@ -7,24 +8,22 @@
   const API_LATEST = `https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`;
   const FALLBACK_RELEASE = "data/release.json";
 
-  // Topic used by the Breeze app for its anonymous presence heartbeat.
+  // Same topic the desktop app publishes its presence heartbeat to.
   const PRESENCE_TOPIC = "breeze-net-6b3f9d2a";
-  const PRESENCE_WINDOW_MS = 15 * 60 * 1000; // ignore heartbeats older than this
+  const PRESENCE_WINDOW_MS = 15 * 60 * 1000;
   const PRESENCE_POLL_MS = 60 * 1000;
 
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-
-  /* ------------------------------------------------------------- helpers */
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
   const escapeHtml = (value) =>
-    String(value).replace(/[&<>"']/g, (ch) => ({
+    String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
       '"': "&quot;",
       "'": "&#39;",
-    }[ch]));
+    }[char]));
 
   const clampCount = (value) => {
     const number = Number(value);
@@ -50,7 +49,7 @@
     return `${Math.round(hours / 24)} d ago`;
   };
 
-  /* --------------------------------------------------- release notes text */
+  /* ------------------------------------------------------------ release */
 
   const inlineMarkdown = (text) => {
     let html = escapeHtml(text);
@@ -87,10 +86,8 @@
 
     return bullets
       .slice(0, 6)
-      .map((item) => (item.length > 320 ? `${item.slice(0, 317).trimEnd()}…` : item));
+      .map((item) => (item.length > 320 ? `${item.slice(0, 317).trimEnd()}.` : item));
   };
-
-  /* --------------------------------------------------------------- release */
 
   const renderRelease = (release) => {
     if (!release || !release.tag_name) return;
@@ -100,35 +97,38 @@
     const page = release.html_url || `https://github.com/${OWNER}/${REPO}/releases`;
     const assets = Array.isArray(release.assets) ? release.assets : [];
     const installer = assets.find((asset) => /\.(exe|msi)$/i.test(asset.name || ""));
-    const download = installer && installer.browser_download_url ? installer.browser_download_url : page;
+    const download = installer && installer.browser_download_url
+      ? installer.browser_download_url
+      : page;
 
-    $$("[data-version]").forEach((node) => { node.textContent = version.replace(/^v/i, ""); });
+    $$("[data-version]").forEach((node) => {
+      node.textContent = version.replace(/^v/i, "");
+    });
 
-    const versionNode = $("#release-version");
-    if (versionNode) versionNode.textContent = version;
+    const set = (selector, text) => {
+      const node = $(selector);
+      if (node) node.textContent = text;
+    };
 
-    const titleNode = $("#release-title");
-    if (titleNode) titleNode.textContent = title;
+    set("#release-version", version);
+    set("#release-title", title);
+    set("#release-date", formatDate(release.published_at || release.created_at));
 
-    const dateNode = $("#release-date");
-    if (dateNode) dateNode.textContent = formatDate(release.published_at || release.created_at);
+    const link = $("#release-link");
+    if (link) link.href = page;
 
-    const linkNode = $("#release-link");
-    if (linkNode) linkNode.href = page;
+    const downloadLink = $("#release-download");
+    if (downloadLink) downloadLink.href = download;
 
-    const downloadNode = $("#release-download");
-    if (downloadNode) downloadNode.href = download;
-
-    const notesNode = $("#release-notes");
-    if (notesNode) {
-      const notes = parseReleaseNotes(release.body);
-      notesNode.innerHTML = notes.length
-        ? notes.map((note) => `<li>${inlineMarkdown(note)}</li>`).join("")
+    const notes = $("#release-notes");
+    if (notes) {
+      const items = parseReleaseNotes(release.body);
+      notes.innerHTML = items.length
+        ? items.map((item) => `<li>${inlineMarkdown(item)}</li>`).join("")
         : "<li>This release has no written notes. Open it on GitHub for the full diff.</li>";
     }
 
-    const syncNode = $("#release-sync");
-    if (syncNode) syncNode.textContent = "just now";
+    set("#release-sync", "just now");
   };
 
   const loadRelease = async () => {
@@ -141,7 +141,7 @@
       });
       if (response.ok) release = await response.json();
     } catch (_error) {
-      /* offline, blocked or rate limited: fall back to the bundled copy */
+      /* offline or rate limited: use the bundled copy */
     }
 
     if (!release) {
@@ -156,40 +156,42 @@
     if (release) renderRelease(release);
   };
 
-  /* --------------------------------------------------------------- network */
+  /* ------------------------------------------------------------ network */
 
-  const networkNodes = {
+  const stateNode = $("#network-state");
+  const statusNode = $("#network-status");
+  const nodes = {
     servers: $("#stat-servers"),
-    instances: $("#stat-instances"),
     players: $("#stat-players"),
+    instances: $("#stat-instances"),
     sync: $("#stat-sync"),
-    status: $("#network-status"),
   };
 
   const renderNetwork = ({ instances, servers, players, newest }) => {
-    if (networkNodes.servers) networkNodes.servers.textContent = String(servers);
-    if (networkNodes.instances) networkNodes.instances.textContent = String(instances);
-    if (networkNodes.players) networkNodes.players.textContent = String(players);
-    if (networkNodes.sync) networkNodes.sync.textContent = timeAgo(newest);
+    if (nodes.servers) nodes.servers.textContent = String(servers);
+    if (nodes.players) nodes.players.textContent = String(players);
+    if (nodes.instances) nodes.instances.textContent = String(instances);
+    if (nodes.sync) nodes.sync.textContent = timeAgo(newest);
 
-    if (networkNodes.status) {
-      if (instances === 0) {
-        networkNodes.status.textContent =
-          "No Breeze instance is reporting right now. Open the app and the count shows up here.";
-      } else if (servers === 0) {
-        const computers = instances === 1 ? "computer" : "computers";
-        networkNodes.status.textContent =
-          `Breeze is open on ${instances} ${computers}, but no server is running right now.`;
-      } else {
-        const serverWord = servers === 1 ? "server" : "servers";
-        const computers = instances === 1 ? "computer" : "computers";
-        networkNodes.status.textContent =
-          `${servers} ${serverWord} running on ${instances} ${computers}.`;
-      }
+    if (stateNode) {
+      stateNode.dataset.state = servers > 0 ? "live" : instances > 0 ? "idle" : "idle";
+    }
+
+    if (!statusNode) return;
+
+    if (instances === 0) {
+      statusNode.textContent = "No Breeze instance is reporting right now. Open the app and the count shows up here.";
+    } else if (servers === 0) {
+      const computers = instances === 1 ? "computer" : "computers";
+      statusNode.textContent = `Breeze is open on ${instances} ${computers}, but no server is running right now.`;
+    } else {
+      const serverWord = servers === 1 ? "server" : "servers";
+      const computers = instances === 1 ? "computer" : "computers";
+      statusNode.textContent = `${servers} ${serverWord} running on ${instances} ${computers}.`;
     }
   };
 
-  let networkPoll = null;
+  let poll = null;
 
   const loadNetwork = async () => {
     try {
@@ -206,6 +208,7 @@
 
       text.split("\n").forEach((line) => {
         if (!line.trim()) return;
+
         let event;
         try { event = JSON.parse(line); } catch (_error) { return; }
         if (event.event !== "message" || typeof event.message !== "string") return;
@@ -230,91 +233,31 @@
 
       let servers = 0;
       let players = 0;
-      latest.forEach((entry) => { servers += entry.servers; players += entry.players; });
+      latest.forEach((entry) => {
+        servers += entry.servers;
+        players += entry.players;
+      });
 
       renderNetwork({ instances: latest.size, servers, players, newest });
     } catch (_error) {
-      if (networkNodes.status) {
-        networkNodes.status.textContent = "Network report unavailable — retrying in a minute.";
-      }
+      if (stateNode) stateNode.dataset.state = "error";
+      if (statusNode) statusNode.textContent = "Network report unavailable — retrying in a minute.";
     }
   };
 
   const startNetwork = () => {
-    if (networkPoll === null) networkPoll = window.setInterval(loadNetwork, PRESENCE_POLL_MS);
+    if (poll === null) poll = window.setInterval(loadNetwork, PRESENCE_POLL_MS);
     loadNetwork();
   };
 
-  /* ------------------------------------------------------------ ambiance */
-
-  const initTopbar = () => {
-    const bar = $(".topbar");
-    if (!bar) return;
-    const update = () => bar.classList.toggle("is-scrolled", window.scrollY > 24);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-  };
-
-  const initReveal = () => {
-    const items = $$(".reveal");
-    if (!items.length) return;
-
-    if (!("IntersectionObserver" in window)) {
-      items.forEach((item) => item.classList.add("is-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-
-    items.forEach((item) => observer.observe(item));
-  };
-
-  const initDownloadSplit = () => {
-    const split = $("#download-split");
-    if (!split) return;
-    const caret = $(".split__caret", split);
-    const menu = $(".split__menu", split);
-    if (!caret || !menu) return;
-
-    const close = () => {
-      split.classList.remove("is-open");
-      caret.setAttribute("aria-expanded", "false");
-      menu.hidden = true;
-    };
-    const open = () => {
-      split.classList.add("is-open");
-      caret.setAttribute("aria-expanded", "true");
-      menu.hidden = false;
-    };
-
-    caret.addEventListener("click", (event) => {
-      event.stopPropagation();
-      if (menu.hidden) open(); else close();
-    });
-    document.addEventListener("click", (event) => {
-      if (!split.contains(event.target)) close();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") close();
-    });
-  };
+  /* --------------------------------------------------------------- init */
 
   const init = () => {
     const year = $("#year");
     if (year) year.textContent = String(new Date().getFullYear());
 
-    initTopbar();
-    initReveal();
-    initDownloadSplit();
-    startNetwork();
     loadRelease();
+    startNetwork();
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") loadNetwork();
