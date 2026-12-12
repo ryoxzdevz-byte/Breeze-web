@@ -160,6 +160,11 @@
 
   const stateNode = $("#network-state");
   const statusNode = $("#network-status");
+  const heroNodes = {
+    servers: $("#hero-servers"),
+    players: $("#hero-players"),
+    badge: $("#hero-live"),
+  };
   const nodes = {
     servers: $("#stat-servers"),
     players: $("#stat-players"),
@@ -172,22 +177,27 @@
     if (nodes.players) nodes.players.textContent = String(players);
     if (nodes.instances) nodes.instances.textContent = String(instances);
     if (nodes.sync) nodes.sync.textContent = timeAgo(newest);
+    if (heroNodes.servers) heroNodes.servers.textContent = String(servers);
+    if (heroNodes.players) heroNodes.players.textContent = String(players);
 
     if (stateNode) {
-      stateNode.dataset.state = servers > 0 ? "live" : instances > 0 ? "idle" : "idle";
+      stateNode.dataset.state = servers > 0 ? "live" : "idle";
+    }
+    if (heroNodes.badge) {
+      heroNodes.badge.dataset.state = instances > 0 ? "live" : "idle";
     }
 
     if (!statusNode) return;
 
     if (instances === 0) {
-      statusNode.textContent = "No Breeze instance is reporting right now. Open the app and the count shows up here.";
+      statusNode.textContent = "Nobody has Breeze open right now. Start it and this line fills in on its own.";
     } else if (servers === 0) {
-      const computers = instances === 1 ? "computer" : "computers";
-      statusNode.textContent = `Breeze is open on ${instances} ${computers}, but no server is running right now.`;
+      const computers = instances === 1 ? "one computer" : `${instances} computers`;
+      statusNode.textContent = `Breeze is open on ${computers}. No server is running at the moment.`;
     } else {
-      const serverWord = servers === 1 ? "server" : "servers";
-      const computers = instances === 1 ? "computer" : "computers";
-      statusNode.textContent = `${servers} ${serverWord} running on ${instances} ${computers}.`;
+      const serverWord = servers === 1 ? "server is" : "servers are";
+      const computers = instances === 1 ? "one computer" : `${instances} computers`;
+      statusNode.textContent = `${servers} ${serverWord} running across ${computers}.`;
     }
   };
 
@@ -241,7 +251,8 @@
       renderNetwork({ instances: latest.size, servers, players, newest });
     } catch (_error) {
       if (stateNode) stateNode.dataset.state = "error";
-      if (statusNode) statusNode.textContent = "Network report unavailable — retrying in a minute.";
+      if (heroNodes.badge) heroNodes.badge.dataset.state = "error";
+      if (statusNode) statusNode.textContent = "Couldn't reach the counter. Trying again in a minute.";
     }
   };
 
@@ -250,11 +261,150 @@
     loadNetwork();
   };
 
+  /* -------------------------------------------------------- interface demos */
+
+  const initShowcase = () => {
+    const tabs = $$(".showcase__tab");
+    const image = $("#showcase-image");
+    const title = $("#showcase-title");
+    const caption = $("#showcase-caption");
+    const frame = $(".showcase__window");
+    if (!tabs.length || !image) return;
+
+    tabs.forEach((tab) => {
+      const preload = new Image();
+      preload.src = `assets/screenshots/${tab.dataset.shot}.png`;
+
+      tab.addEventListener("click", () => {
+        if (tab.classList.contains("is-active")) return;
+        tabs.forEach((other) => {
+          const active = other === tab;
+          other.classList.toggle("is-active", active);
+          other.setAttribute("aria-selected", String(active));
+        });
+        if (frame) frame.classList.add("is-switching");
+        window.setTimeout(() => {
+          image.src = `assets/screenshots/${tab.dataset.shot}.png`;
+          image.alt = tab.dataset.alt || image.alt;
+          if (title) title.textContent = tab.dataset.title || "Breeze";
+          if (caption) caption.textContent = tab.dataset.caption || "";
+          window.setTimeout(() => {
+            if (frame) frame.classList.remove("is-switching");
+          }, 90);
+        }, 150);
+      });
+    });
+  };
+
+  const initForkPicker = () => {
+    const buttons = $$(".fork");
+    const name = $("#fork-name");
+    const note = $("#fork-note");
+    if (!buttons.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((other) => other.classList.toggle("is-active", other === btn));
+        if (name) name.textContent = btn.dataset.fork || "";
+        if (note) note.textContent = btn.dataset.note || "";
+      });
+    });
+  };
+
+  const initConfigDemo = () => {
+    $$(".config-demo .switch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const on = btn.classList.toggle("is-on");
+        btn.setAttribute("aria-checked", String(on));
+      });
+    });
+
+    const range = $("#view-distance");
+    const output = $("#view-distance-value");
+    if (!range || !output) return;
+    const sync = () => { output.textContent = range.value; };
+    range.addEventListener("input", sync);
+    sync();
+  };
+
+  const initJarDemo = () => {
+    const button = $("#jar-demo");
+    const drop = $("#jar-drop");
+    const result = $("#jar-result");
+    if (!button || !drop || !result) return;
+    let resetTimer = null;
+
+    const reset = () => {
+      button.classList.remove("is-resolved");
+      drop.hidden = false;
+      result.hidden = true;
+    };
+
+    button.addEventListener("click", () => {
+      if (button.classList.contains("is-resolved")) return;
+      window.clearTimeout(resetTimer);
+      button.classList.add("is-resolved");
+      drop.hidden = true;
+      result.hidden = false;
+      resetTimer = window.setTimeout(reset, 4800);
+    });
+  };
+
+  const initDiscordPreview = () => {
+    const toggle = $("#discord-toggle");
+    const card = $("#discord-card");
+    if (!toggle || !card) return;
+
+    toggle.addEventListener("click", () => {
+      const open = card.hidden;
+      card.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  };
+
+  const initCleanse = () => {
+    const button = $("#cleanse-button");
+    const card = $("#cleanse-card");
+    if (!button || !card) return;
+    let running = false;
+
+    button.addEventListener("click", () => {
+      if (running) return;
+      running = true;
+      card.classList.add("is-cleansing");
+      window.setTimeout(() => {
+        card.classList.remove("is-cleansing");
+        running = false;
+      }, 1150);
+    });
+  };
+
+  const initVersus = () => {
+    const versus = $("#versus");
+    const range = $("#versus-range");
+    if (!versus || !range) return;
+
+    const sync = () => {
+      versus.style.setProperty("--versus", `${range.value}%`);
+      range.setAttribute("aria-valuetext", `${range.value}% Breeze`);
+    };
+    range.addEventListener("input", sync);
+    sync();
+  };
+
   /* --------------------------------------------------------------- init */
 
   const init = () => {
     const year = $("#year");
     if (year) year.textContent = String(new Date().getFullYear());
+
+    initShowcase();
+    initForkPicker();
+    initConfigDemo();
+    initJarDemo();
+    initDiscordPreview();
+    initCleanse();
+    initVersus();
 
     loadRelease();
     startNetwork();
