@@ -362,6 +362,16 @@
     });
   };
 
+  const initBrandScroll = () => {
+    const brand = $(".brand");
+    if (!brand) return;
+    brand.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    });
+  };
+
   const initCleanse = () => {
     const button = $("#cleanse-button");
     const card = $("#cleanse-card");
@@ -398,6 +408,7 @@
     const year = $("#year");
     if (year) year.textContent = String(new Date().getFullYear());
 
+    initBrandScroll();
     initShowcase();
     initForkPicker();
     initConfigDemo();
