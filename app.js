@@ -372,23 +372,6 @@
     });
   };
 
-  const initCleanse = () => {
-    const button = $("#cleanse-button");
-    const card = $("#cleanse-card");
-    if (!button || !card) return;
-    let running = false;
-
-    button.addEventListener("click", () => {
-      if (running) return;
-      running = true;
-      card.classList.add("is-cleansing");
-      window.setTimeout(() => {
-        card.classList.remove("is-cleansing");
-        running = false;
-      }, 1150);
-    });
-  };
-
   const initVersus = () => {
     const versus = $("#versus");
     const range = $("#versus-range");
@@ -414,7 +397,6 @@
     initConfigDemo();
     initJarDemo();
     initDiscordPreview();
-    initCleanse();
     initVersus();
 
     loadRelease();
