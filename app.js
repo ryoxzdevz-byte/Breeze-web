@@ -273,7 +273,7 @@
 
     tabs.forEach((tab) => {
       const preload = new Image();
-      preload.src = `assets/screenshots/${tab.dataset.shot}.png?v=0.5.2`;
+      preload.src = `assets/screenshots/${tab.dataset.shot}.png?v=0.5.3`;
 
       tab.addEventListener("click", () => {
         if (tab.classList.contains("is-active")) return;
@@ -284,7 +284,7 @@
         });
         if (frame) frame.classList.add("is-switching");
         window.setTimeout(() => {
-          image.src = `assets/screenshots/${tab.dataset.shot}.png?v=0.5.2`;
+          image.src = `assets/screenshots/${tab.dataset.shot}.png?v=0.5.3`;
           image.alt = tab.dataset.alt || image.alt;
           if (title) title.textContent = tab.dataset.title || "Breeze";
           if (caption) caption.textContent = tab.dataset.caption || "";
@@ -413,3 +413,4 @@
     init();
   }
 })();
+
